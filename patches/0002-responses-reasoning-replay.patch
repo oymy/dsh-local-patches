@@ -1,19 +1,19 @@
 diff --git a/packages/llm/llm-pi-ai/README.i18n.yaml b/packages/llm/llm-pi-ai/README.i18n.yaml
-index fd6a360e8b..84d9a8311b 100644
+index 7a00d22750..6af41b5537 100644
 --- a/packages/llm/llm-pi-ai/README.i18n.yaml
 +++ b/packages/llm/llm-pi-ai/README.i18n.yaml
 @@ -21,8 +21,8 @@
    en: f3b761c7c7ecb82f
    zh: e10d999aa348ef86
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes:
--  en: 12d3d1506c72ac8b
--  zh: d966efb555110713
-+  en: 4f7c0aa1ffe1c5df
-+  zh: a63dde3bdce03dfd
- /deepseek-ai-dsh-llm-pi-ai/use-this-package/sign-in-to-a-provider:
-   en: c36f66438638ae08
-   zh: 066a2fc4cb97c86f
-@@ -30,8 +30,8 @@
+-  en: dfbaeaca5a43e3af
+-  zh: 9c852c203d0d3b2f
++  en: 3296e2161e4a6444
++  zh: 0fee8bc31caddd0a
+ /deepseek-ai-dsh-llm-pi-ai/use-this-package/add-a-route-from-another-composition-layer:
+   en: 78c8cd4f901dedbc
+   zh: ea57ceceb461f934
+@@ -33,8 +33,8 @@
    en: 376f83206858b601
    zh: 38bb6993609c96a6
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
@@ -22,13 +22,13 @@ index fd6a360e8b..84d9a8311b 100644
 +  en: f3524acf26b515af
 +  zh: 6a0ab4f58fbbf4c7
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
-   en: 92f554e1718614ca
-   zh: f17ed3ad3e5d28e2
+   en: 841bbf7d06489b57
+   zh: 93e6bfa1dcb694a6
 diff --git a/packages/llm/llm-pi-ai/README.md b/packages/llm/llm-pi-ai/README.md
-index 2bba84d774..48657a3a55 100644
+index 302a610d33..efc1481a4b 100644
 --- a/packages/llm/llm-pi-ai/README.md
 +++ b/packages/llm/llm-pi-ai/README.md
-@@ -83,6 +83,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
+@@ -85,6 +85,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
  | `models` | installed catalog | Replaces the route's catalog wholesale; each entry defaults from the installed model |
  | `modelOverrides` | none | Reshapes individual installed-catalog models without replacing the rest |
  | `compat` | catalog detection | Wire-compatibility switches for unrecognized endpoints |
@@ -36,7 +36,7 @@ index 2bba84d774..48657a3a55 100644
  | `defaultContextWindow` | `1,000,000` | Capacity fallback for undescribed models |
  | `defaultMaxTokens` | `128,000` | Output-cap fallback for undescribed models |
  | `requestImagePixelBudget` | `4,194,304` | Total-pixel budget for each deterministic request image |
-@@ -110,6 +111,8 @@ Exact-model metadata lists `reasoning.efforts` from least to greatest selectable
+@@ -141,6 +142,8 @@ Exact-model metadata lists `reasoning.efforts` from least to greatest selectable
  
  For self-hosted Chat Completions endpoints, `thinkingTokenBudgetField` selects the reasoning-budget parameter, and `vllmPriority` sets an integer scheduler priority when the server enables priority scheduling. Template arguments accept `$var: thinking.budget`. `openai-responses` gateways can set `supportsMaxOutputTokens: false` to omit `max_output_tokens`; Azure and Codex transports ignore this shared compatibility field. These controls are opt-in; catalog-owned Anthropic effort and fallback capabilities are not configurable switches.
  
@@ -44,12 +44,12 @@ index 2bba84d774..48657a3a55 100644
 +
  ### Change configuration at runtime
  
- Each operation captures the current `providers` Config reference. New or changed provider profiles are validated before form persistence; unchanged catalog failures remain editable. Route-set or retry-policy changes update registration atomically, preserving previous routes if another adapter owns a requested route.
+ Each operation captures the current `providers` Config reference. New or changed provider profiles are validated before form persistence; unchanged catalog failures remain editable. Route-set or retry-policy changes update registration atomically, preserving previous routes if another adapter owns a requested route. A provider row applies a changed profile field in place and validates the changed row before it is stored; a row whose route another adapter owns fails alone. After a configuration reload moves rows, the adapter re-evaluates which declaration of each route is in effect.
 diff --git a/packages/llm/llm-pi-ai/README.zh.md b/packages/llm/llm-pi-ai/README.zh.md
-index 9a964b8681..ba66f32218 100644
+index 9c2d81c6f1..12ee08de48 100644
 --- a/packages/llm/llm-pi-ai/README.zh.md
 +++ b/packages/llm/llm-pi-ai/README.zh.md
-@@ -83,6 +83,7 @@ kind: "package-reference"
+@@ -85,6 +85,7 @@ kind: "package-reference"
  | `models` | 已安装目录 | 整体替换路由目录；每个条目从已安装模型取默认值 |
  | `modelOverrides` | 无 | 重塑个别已安装目录模型，而不替换其余模型 |
  | `compat` | 目录检测 | 无法识别端点的协议兼容开关 |
@@ -57,7 +57,7 @@ index 9a964b8681..ba66f32218 100644
  | `defaultContextWindow` | `1,000,000` | 未描述模型的容量回退 |
  | `defaultMaxTokens` | `128,000` | 未描述模型的输出上限回退 |
  | `requestImagePixelBudget` | `4,194,304` | 每张确定性请求图片的总像素预算 |
-@@ -110,6 +111,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
+@@ -141,6 +142,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
  
  对于自托管 Chat Completions 端点，`thinkingTokenBudgetField` 选择推理预算参数，`vllmPriority` 在服务端启用优先级调度时设置整数调度优先级。模板参数接受 `$var: thinking.budget`。`openai-responses` 网关可设置 `supportsMaxOutputTokens: false` 来省略 `max_output_tokens`；Azure 与 Codex 传输会忽略这个共享兼容字段。这些控制均需显式启用；目录拥有的 Anthropic effort 和回退能力不是可配置开关。
  
@@ -65,21 +65,21 @@ index 9a964b8681..ba66f32218 100644
 +
  ### 运行时更改配置
  
- 每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。
+ 每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。提供方条目的 profile 字段变化会就地生效，变更后的条目在保存前校验；路由已被其他适配器拥有的条目只让自身失败。配置重载移动条目后，适配器会重新判定每条路由由哪处声明生效。
 diff --git a/packages/llm/llm-pi-ai/src/adapter.ts b/packages/llm/llm-pi-ai/src/adapter.ts
-index f3f9ac0090..99aadd5818 100644
+index e456b89db9..e5692518b4 100644
 --- a/packages/llm/llm-pi-ai/src/adapter.ts
 +++ b/packages/llm/llm-pi-ai/src/adapter.ts
-@@ -59,7 +59,7 @@ import type {
- import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+@@ -59,7 +59,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
+ import { brandString } from '@deepseek-ai/dsh-brand'
  import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
  import type { ResolvedPiAiProviderProfile } from './config.ts'
 -import { requestImageTarget, toPiContext } from './context.ts'
 +import { repeatReasoningBeforeEachToolCall, requestImageTarget, toPiContext } from './context.ts'
+ import { resolveImageRequestBudget } from './image-policy.ts'
  import { conversationUpdates, createModels, getSupportedThinkingLevels } from './models.ts'
  import { toStreamChunks } from './stream.ts'
- import { bindThinkingToPrefix } from './prefix-binding.ts'
-@@ -469,9 +469,15 @@ export class PiAiAdapter extends LlmAdapter {
+@@ -467,9 +467,15 @@ export class PiAiAdapter extends LlmAdapter {
          }, onReplayDegrade, updates.systemPromptUpdate === 'in-history', prefixDigests)
        const manualThinking = model.reasoning && reasoning !== undefined && reasoning !== 'off'
          && (model as Model<'anthropic-messages'>).compat?.forceAdaptiveThinking !== true
@@ -97,10 +97,10 @@ index f3f9ac0090..99aadd5818 100644
          ...profileOptions(profile, reasoning, apiKey),
          ...options.temperature === undefined ? {} : { temperature: options.temperature },
 diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
-index 9de6c4416e..6472d6ec88 100644
+index 3225942f4f..d486681745 100644
 --- a/packages/llm/llm-pi-ai/src/config.ts
 +++ b/packages/llm/llm-pi-ai/src/config.ts
-@@ -163,6 +163,13 @@ export interface PiAiProviderProfile {
+@@ -164,6 +164,13 @@ export interface PiAiProviderProfile {
    defaultInput?: PiAiModality[]
    /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
    headers?: Record<string, string>
@@ -114,7 +114,7 @@ index 9de6c4416e..6472d6ec88 100644
    /** Provider-neutral pi-ai reasoning level. */
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
-@@ -364,6 +371,7 @@ const profile = z.object({
+@@ -382,6 +389,7 @@ const profile = z.object({
    defaultMaxTokens: z.number().step(1).min(1).default(DEFAULT_MAX_TOKENS),
    defaultInput: z.array(z.union(MODALITIES)).default([...DEFAULT_INPUT]),
    headers: z.dict(z.string()),
@@ -122,7 +122,7 @@ index 9de6c4416e..6472d6ec88 100644
    reasoning: z.union(THINKING_LEVELS),
    thinkingBudgets,
    cacheRetention: z.union(['none', 'short', 'long']),
-@@ -514,6 +522,21 @@ export function resolveProfiles(
+@@ -575,6 +583,21 @@ export function resolveProfiles(
          defaultMaxTokens: source.defaultMaxTokens ?? DEFAULT_MAX_TOKENS,
        }, validation)
        catalogError = catalog.modelErrors.values().next().value
@@ -145,10 +145,10 @@ index 9de6c4416e..6472d6ec88 100644
          provider,
          displayName,
 diff --git a/packages/llm/llm-pi-ai/src/context.ts b/packages/llm/llm-pi-ai/src/context.ts
-index b77fda933c..87020ffc1b 100644
+index 9641927836..96eb9d1d08 100644
 --- a/packages/llm/llm-pi-ai/src/context.ts
 +++ b/packages/llm/llm-pi-ai/src/context.ts
-@@ -14,7 +14,7 @@ import type {
+@@ -15,7 +15,7 @@ import type {
    ImageRequestTarget,
    RequestImageAttachment,
  } from '@deepseek-ai/dsh-attachment'
@@ -157,7 +157,7 @@ index b77fda933c..87020ffc1b 100644
  import { toPiAssistant } from './replay.ts'
  import type { PrefixDigests } from './prefix-binding.ts'
  import { requestImageDimensions } from '@deepseek-ai/dsh-attachment'
-@@ -248,6 +248,88 @@ function appendSharedHistory(
+@@ -215,6 +215,88 @@ function appendSharedHistory(
    return false
  }
  
@@ -247,7 +247,7 @@ index b77fda933c..87020ffc1b 100644
    options: GenerateOptions,
    supportsMidConvoSystemMessages: boolean,
 diff --git a/packages/llm/llm-pi-ai/tests/config.spec.ts b/packages/llm/llm-pi-ai/tests/config.spec.ts
-index fe667fe58d..30deb1e51d 100644
+index 5fec34efa2..d8e5592564 100644
 --- a/packages/llm/llm-pi-ai/tests/config.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/config.spec.ts
 @@ -55,6 +55,26 @@ describe('reasoning schema boundary', () => {
@@ -278,7 +278,7 @@ index fe667fe58d..30deb1e51d 100644
  
  describe('modality schema boundary', () => {
 diff --git a/packages/llm/llm-pi-ai/tests/convert.spec.ts b/packages/llm/llm-pi-ai/tests/convert.spec.ts
-index ff5a65870b..2990a372f5 100644
+index ddbe5858b2..07e72bb3a7 100644
 --- a/packages/llm/llm-pi-ai/tests/convert.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/convert.spec.ts
 @@ -6,7 +6,7 @@ import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'
@@ -289,8 +289,8 @@ index ff5a65870b..2990a372f5 100644
 +import { repeatReasoningBeforeEachToolCall, toPiContext } from '../src/context.ts'
  import { toPiReplayState } from '../src/replay.ts'
  import { mapStopReason, mapUsage, toStreamChunks } from '../src/stream.ts'
- 
-@@ -403,6 +403,211 @@ describe('toPiContext', () => {
+ import { brandString } from '@deepseek-ai/dsh-brand'
+@@ -404,6 +404,211 @@ describe('toPiContext', () => {
      })
    })
  
@@ -321,9 +321,9 @@ index ff5a65870b..2990a372f5 100644
 +        role: 'assistant',
 +        content: [
 +          { type: 'reasoning', text: 'inspect both files' },
-+          { type: 'tool-call', id: ToolCallId('c1'), name: 'read', arguments: '{"path":"a"}' },
-+          { type: 'tool-call', id: ToolCallId('c2'), name: 'read', arguments: '{"path":"b"}' },
-+          { type: 'tool-call', id: ToolCallId('c3'), name: 'read', arguments: '{"path":"c"}' },
++          { type: 'tool-call', id: brandString<ToolCallId>('c1'), name: 'read', arguments: '{"path":"a"}' },
++          { type: 'tool-call', id: brandString<ToolCallId>('c2'), name: 'read', arguments: '{"path":"b"}' },
++          { type: 'tool-call', id: brandString<ToolCallId>('c3'), name: 'read', arguments: '{"path":"c"}' },
 +        ],
 +        source: { kind: 'model', provider: 'gateway', model: 'deepseek-v4.1-flash', replayState: state },
 +      })],

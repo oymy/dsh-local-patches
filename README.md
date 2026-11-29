@@ -4,11 +4,11 @@
 
 本仓库**只装补丁和脚本，不装 DSH 源码**。升级时从上游拉取，打完补丁再构建。
 
-> **`patches/` 当前面向 `0.2.2-rc.5`**。历史版本补丁在 `patches/archive/<version>/`。
+> **`patches/` 当前面向 `0.2.3-alpha.3`**。历史版本补丁在 `patches/archive/<version>/`。
 > 补丁只对各自的目标版本有效，跨版本用前先 `probe.sh`。
 >
 > 通道快照（**2026-11-19**，会过时，用时现查）：`latest` = `0.2.1-rc.5`，
-> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.2.2-alpha.3`。
+> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.2.3-alpha.3`。
 > 查命令：`npm view @deepseek-ai/dsh dist-tags`。
 
 ---
