@@ -1,5 +1,5 @@
 diff --git a/packages/llm/llm-pi-ai/README.i18n.yaml b/packages/llm/llm-pi-ai/README.i18n.yaml
-index 7a00d22750..6af41b5537 100644
+index e5113ac819..5ab598abb1 100644
 --- a/packages/llm/llm-pi-ai/README.i18n.yaml
 +++ b/packages/llm/llm-pi-ai/README.i18n.yaml
 @@ -21,8 +21,8 @@
@@ -17,15 +17,15 @@ index 7a00d22750..6af41b5537 100644
    en: 376f83206858b601
    zh: 38bb6993609c96a6
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
--  en: b58b917e7f250aee
--  zh: aff599081bac08c3
-+  en: f3524acf26b515af
-+  zh: 6a0ab4f58fbbf4c7
+-  en: 313aeae7900d1cae
+-  zh: 58a2fb51976d51fe
++  en: 94854023c77facfb
++  zh: 8761661d6919e1e5
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
    en: 841bbf7d06489b57
    zh: 93e6bfa1dcb694a6
 diff --git a/packages/llm/llm-pi-ai/README.md b/packages/llm/llm-pi-ai/README.md
-index 302a610d33..efc1481a4b 100644
+index f9d998c9a3..54fe1dd8b1 100644
 --- a/packages/llm/llm-pi-ai/README.md
 +++ b/packages/llm/llm-pi-ai/README.md
 @@ -85,6 +85,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
@@ -46,7 +46,7 @@ index 302a610d33..efc1481a4b 100644
  
  Each operation captures the current `providers` Config reference. New or changed provider profiles are validated before form persistence; unchanged catalog failures remain editable. Route-set or retry-policy changes update registration atomically, preserving previous routes if another adapter owns a requested route. A provider row applies a changed profile field in place and validates the changed row before it is stored; a row whose route another adapter owns fails alone. After a configuration reload moves rows, the adapter re-evaluates which declaration of each route is in effect.
 diff --git a/packages/llm/llm-pi-ai/README.zh.md b/packages/llm/llm-pi-ai/README.zh.md
-index 9c2d81c6f1..12ee08de48 100644
+index 11918a6354..e81a0de025 100644
 --- a/packages/llm/llm-pi-ai/README.zh.md
 +++ b/packages/llm/llm-pi-ai/README.zh.md
 @@ -85,6 +85,7 @@ kind: "package-reference"
@@ -67,10 +67,10 @@ index 9c2d81c6f1..12ee08de48 100644
  
  每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。提供方条目的 profile 字段变化会就地生效，变更后的条目在保存前校验；路由已被其他适配器拥有的条目只让自身失败。配置重载移动条目后，适配器会重新判定每条路由由哪处声明生效。
 diff --git a/packages/llm/llm-pi-ai/src/adapter.ts b/packages/llm/llm-pi-ai/src/adapter.ts
-index e456b89db9..e5692518b4 100644
+index 7db6e1d885..5a1de3b1ea 100644
 --- a/packages/llm/llm-pi-ai/src/adapter.ts
 +++ b/packages/llm/llm-pi-ai/src/adapter.ts
-@@ -59,7 +59,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
+@@ -60,7 +60,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
  import { brandString } from '@deepseek-ai/dsh-brand'
  import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
  import type { ResolvedPiAiProviderProfile } from './config.ts'
@@ -79,7 +79,7 @@ index e456b89db9..e5692518b4 100644
  import { resolveImageRequestBudget } from './image-policy.ts'
  import { conversationUpdates, createModels, getSupportedThinkingLevels } from './models.ts'
  import { toStreamChunks } from './stream.ts'
-@@ -467,9 +467,15 @@ export class PiAiAdapter extends LlmAdapter {
+@@ -484,12 +484,18 @@ export class PiAiAdapter extends LlmAdapter {
          }, onReplayDegrade, updates.systemPromptUpdate === 'in-history', prefixDigests)
        const manualThinking = model.reasoning && reasoning !== undefined && reasoning !== 'off'
          && (model as Model<'anthropic-messages'>).compat?.forceAdaptiveThinking !== true
@@ -87,6 +87,9 @@ index e456b89db9..e5692518b4 100644
 +      const { context: boundContext, digest } = bindThinkingToPrefix(converted, model.api, prefixDigests, manualThinking, (count) => {
          this.config.onThinkingOmitted?.({ provider: options.provider, model: options.model, count })
        })
+       // The last response decides: pi-ai reports each one, and a call it
+       // resends ends on the response to the request it sent last.
+       let lastResponse: ProviderResponse | undefined
 +      // The replay projection runs after prefix binding: bindThinkingToPrefix only
 +      // acts on anthropic-messages, so for openai-responses `digest` is undefined
 +      // and `boundContext` is the converted context unchanged.
@@ -95,12 +98,12 @@ index e456b89db9..e5692518b4 100644
 +        : boundContext
        const events = snapshot.models.streamSimple(model, context, {
          ...profileOptions(profile, reasoning, apiKey),
-         ...options.temperature === undefined ? {} : { temperature: options.temperature },
+         onResponse: (response) => { lastResponse = response },
 diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
-index 3225942f4f..d486681745 100644
+index 5ee89adda3..61f70ef208 100644
 --- a/packages/llm/llm-pi-ai/src/config.ts
 +++ b/packages/llm/llm-pi-ai/src/config.ts
-@@ -164,6 +164,13 @@ export interface PiAiProviderProfile {
+@@ -166,6 +166,13 @@ export interface PiAiProviderProfile {
    defaultInput?: PiAiModality[]
    /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
    headers?: Record<string, string>
@@ -114,7 +117,7 @@ index 3225942f4f..d486681745 100644
    /** Provider-neutral pi-ai reasoning level. */
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
-@@ -382,6 +389,7 @@ const profile = z.object({
+@@ -388,6 +395,7 @@ const profile = z.object({
    defaultMaxTokens: z.number().step(1).min(1).default(DEFAULT_MAX_TOKENS),
    defaultInput: z.array(z.union(MODALITIES)).default([...DEFAULT_INPUT]),
    headers: z.dict(z.string()),
@@ -122,7 +125,7 @@ index 3225942f4f..d486681745 100644
    reasoning: z.union(THINKING_LEVELS),
    thinkingBudgets,
    cacheRetention: z.union(['none', 'short', 'long']),
-@@ -575,6 +583,21 @@ export function resolveProfiles(
+@@ -581,6 +589,21 @@ export function resolveProfiles(
          defaultMaxTokens: source.defaultMaxTokens ?? DEFAULT_MAX_TOKENS,
        }, validation)
        catalogError = catalog.modelErrors.values().next().value
@@ -278,7 +281,7 @@ index 5fec34efa2..d8e5592564 100644
  
  describe('modality schema boundary', () => {
 diff --git a/packages/llm/llm-pi-ai/tests/convert.spec.ts b/packages/llm/llm-pi-ai/tests/convert.spec.ts
-index ddbe5858b2..07e72bb3a7 100644
+index 2d9f15006b..e2ce32c02e 100644
 --- a/packages/llm/llm-pi-ai/tests/convert.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/convert.spec.ts
 @@ -6,7 +6,7 @@ import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'

@@ -11,16 +11,38 @@
 set -uo pipefail
 
 # 自我脱离：必须在新会话/新进程组里跑，否则杀掉旧宿主时会被同一进程组连带清掉。
-# （实测：宿主退出会带走同组进程，脚本在 `kill $OLD` 之后立即消失，日志停在 old pid。）
-# 用 os.setsid() 重开会话后 re-exec 自身，于是脚本的 pgid == 自己的 pid。
+# 注意：不能直接 exec python3 后调 os.setsid()——在交互式终端（job control）或独立进程组执行器里，
+# 当前进程本身就是进程组长（PID == PGID），直接 os.setsid() 会报 EPERM 并在打开日志前静默退出。
+# 用双 fork + setsid + 重定向标准流到 /dev/null，保证任意调用姿势下都能立即脱离且不阻塞调用方管道。
 if [ "${DSH_RESTART_DETACHED:-}" != "1" ]; then
   export DSH_RESTART_DETACHED=1
-  exec python3 -c 'import os,sys; os.setsid(); os.execv("/bin/bash", ["/bin/bash"] + sys.argv[1:])' "$0" "$@"
+  echo "scheduled dsh web restart in ${1:-20}s -> ${DSH_LOG:-$HOME/.dsh/dsh-web.log}"
+  python3 -c '
+import os, sys
+if os.fork() > 0:
+    raise SystemExit(0)
+os.setsid()
+if os.fork() > 0:
+    raise SystemExit(0)
+devnull = os.open(os.devnull, os.O_RDWR)
+for fd in (0, 1, 2):
+    os.dup2(devnull, fd)
+if devnull > 2:
+    os.close(devnull)
+os.execv("/bin/bash", ["/bin/bash"] + sys.argv[1:])
+' "$0" "$@"
+  exit 0
 fi
 
 DELAY="${1:-20}"
 LOG="${DSH_LOG:-$HOME/.dsh/dsh-web.log}"
-NODE_BIN="${DSH_NODE_BIN:-$(dirname "$(command -v node)")}"
+if [ -n "${DSH_NODE_BIN:-}" ]; then
+  NODE_BIN="$DSH_NODE_BIN"
+elif command -v dsh >/dev/null 2>&1; then
+  NODE_BIN="$(dirname "$(command -v dsh)")"
+else
+  NODE_BIN="$(ls -1d "$HOME"/.nvm/versions/node/*/bin/dsh 2>/dev/null | sort -V | tail -1 | xargs dirname)"
+fi
 WORKDIR="${DSH_WORKDIR:-$PWD}"
 PORT="${DSH_PORT:-3080}"
 

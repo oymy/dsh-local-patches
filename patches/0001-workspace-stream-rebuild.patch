@@ -152,7 +152,7 @@ index 7f8246aa66..670207f2b1 100644
    )
  }
 diff --git a/packages/api/workspace-controller/tests/transport.client.spec.ts b/packages/api/workspace-controller/tests/transport.client.spec.ts
-index ec1b347a48..330dc36141 100644
+index 5e782caabe..15e1a90eb8 100644
 --- a/packages/api/workspace-controller/tests/transport.client.spec.ts
 +++ b/packages/api/workspace-controller/tests/transport.client.spec.ts
 @@ -102,12 +102,16 @@ describe('Workspace Controller Client apply', () => {
