@@ -1,6 +1,6 @@
 # dsh-local-patches
 
-让 **DeepSeek Harness (DSH)** 升级时保住两个本地修复，并且让这件事变得可重复、可验证、可回滚。
+让 **DeepSeek Harness (DSH)** 升级时保住三个本地修复，并且让这件事变得可重复、可验证、可回滚。
 
 本仓库**只装补丁和脚本，不装 DSH 源码**。升级时从上游拉取，打完补丁再构建。
 
@@ -35,19 +35,20 @@ topics            : ai-agents, cordis, dsh, dsh-plugin
 
 官方给的替代通道只有三条：**GitHub Discussions 报 bug**、**做插件**（给自己的仓库打 `dsh-plugin` topic）、写博客/回答社区问题。
 
-所以这两个修复只能长期留在本地。既然上游不收，就别把时间花在"提 PR"上——本仓库解决的是另一件事：**怎么在每次上游发布时，低成本且可验证地把修复带过去。**
+所以这些修复只能长期留在本地。既然上游不收，就别把时间花在"提 PR"上——本仓库解决的是另一件事：**怎么在每次上游发布时，低成本且可验证地把修复带过去。**
 
 ---
 
-## 2. 两个修复是什么
+## 2. 补丁清单
 
 | 补丁 | 目标包 | 修什么 |
 |---|---|---|
 | `0001-workspace-stream-rebuild` | `@deepseek-ai/dsh-api-workspace-controller`（client 面） | 工作区状态流在收到 opening snapshot 之前断掉，UI 卡死。补丁在载体重试耗尽后**重建流**，退避基数 `REBUILD_BASE_MS` |
 | `0002-responses-reasoning-replay` | `@deepseek-ai/dsh-llm-pi-ai` | OpenAI **Responses** 协议下，历史里签名过的 reasoning/text 序言需要在**每次工具调用前重放**，且配对的 tool output 必须相邻。由 `repeatReasoningBeforeEachToolCallModels` 开关按模型启用 |
 | `0003-docs-and-notes` | `docs/`、`.agents/notes/` | 让上游的 doc-sync / i18n 一致性门禁通过 |
+| `0004-git-config-env` | `@deepseek-ai/dsh-subprocess` | 保持子进程收到的 Git 环境配置一致，修复 Git 启动时解析配置失败的问题 |
 
-> **两者性质不同，这点很重要。**
+> **前两个修复的背景不同。**
 > `0002` 的注释自己写着 *"Some DeepSeek-compatible gateways require every call/output pair to be adjacent"* ——
 > 这是**为第三方网关做的兼容，不是上游 bug**，大概率永远留在本地。
 > `0001` 是**货真价实的 bug**（状态流在开帧前中断），值得提 Discussions。
@@ -76,12 +77,12 @@ topics            : ai-agents, cordis, dsh, dsh-plugin
 
 | 情况 | 建议 |
 |---|---|
-| 上游只动了 commit、两个目标包无关 | **跳过**，没收益 |
+| 上游只动了 commit、三个目标包无关 | **跳过**，没收益 |
 | 碰到实际 bug / 需要某个新功能 | 升 |
 | **月级巡检一次** | 升到当时最新的稳定 tag 即可 |
 | 紧急（安全或阻断性问题） | 立刻升 |
 
-`probe.sh` 会明确告诉你"两个目标包是否被上游改到"——历史上确实出现过**两个包源码一行没动**的升级
+`probe.sh` 会明确告诉你"三个目标包是否被上游改到"——历史上确实出现过**两个包源码一行没动**的升级
 （`0.1.7-alpha.2 → 0.1.7-rc.1`），重建产物与上一版 **sha256 完全相同**，那次纯粹是把同样的字节拷回去。
 但**别指望总这么便宜**：`0.2.0-rc.1 → 0.2.1-rc.2` 就动了 `adapter.ts`、`context.ts`，补丁必须手工解冲突。
 所以先跑 probe，再决定要不要花那 25 分钟。
@@ -99,8 +100,8 @@ bash scripts/probe.sh 0.2.1-rc.3
 
 - 是否 fast-forward（上游会定期 force-rewrite `master`）
 - 提交数 / 改动文件数 / 增删行
-- **两个目标包是否被上游改到**（决定要不要做适配）
-- 三个补丁 `git apply --check` 逐个结果
+- **三个目标包是否被上游改到**（决定要不要做适配）
+- 四个补丁 `git apply --check` 逐个结果
 
 这一步通常 1 分钟内给出结论：**"直接应用"** 还是 **"需要适配 N 处"**。
 
@@ -120,6 +121,7 @@ git checkout -b port/0.2.1-rc.3 dsh-v0.2.1-rc.3
 git apply       <repo>/patches/0001-workspace-stream-rebuild.patch
 git apply --3way <repo>/patches/0002-responses-reasoning-replay.patch
 git apply       <repo>/patches/0003-docs-and-notes.patch
+git apply       <repo>/patches/0004-git-config-env.patch
 ```
 
 `--3way` 能自动合并的会直接合并，只在**真冲突**处留 `<<<<<<<`。
@@ -160,15 +162,16 @@ corepack pnpm install --frozen-lockfile --child-concurrency=2 --network-concurre
 ### 4.4 测试 + 构建
 
 ```bash
-node_modules/.bin/vitest run packages/api/workspace-controller/tests/ packages/llm/llm-pi-ai/tests/
+node_modules/.bin/vitest run packages/api/workspace-controller/tests/ packages/llm/llm-pi-ai/tests/ packages/subprocess/subprocess/tests/
 ```
 
-构建两个包并**验收修复符号**——这是确认补丁真的进了产物的唯一标准：
+构建三个包并**验收修复符号**——这是确认补丁真的进了产物的唯一标准：
 
 | 产物 | 必须命中的符号 |
 |---|---|
 | `packages/api/workspace-controller/lib/client.js` | `REBUILD_BASE_MS`、`workspace-controller.client.generation`、`replacePinned` |
 | `packages/llm/llm-pi-ai/lib/index.js` | `repeatReasoningBeforeEachToolCall` |
+| `packages/subprocess/subprocess/lib/index.js` | `GIT_CONFIG_ENV_PATTERN` |
 
 **workspace-controller**（host 面 + client 面各一轮，顺序不能换）：
 
@@ -210,6 +213,17 @@ rm tsdown.tmp-build.config.ts
 > 另外别忘了**验收上游新版符号也在**，防止把上游代码打丢——
 > 例如 `0.2.1-rc.3` 应同时看到 `getAllBuiltinModels`、`conversationUpdates`、`requestImageTarget`。
 
+**subprocess** 使用包内的 `tsdown.config.ts`。从 DSH 源码根目录运行：
+
+```bash
+(
+  cd packages/subprocess/subprocess
+  ../../../node_modules/.bin/tsc -b tsconfig.json --force &&
+    ../../../node_modules/.bin/tsdown --config tsdown.config.ts
+)
+grep -Fq GIT_CONFIG_ENV_PATTERN packages/subprocess/subprocess/lib/index.js
+```
+
 ### 4.5 重新生成文档（冲突的生成文件）
 
 ```bash
@@ -225,17 +239,18 @@ node_modules/.bin/tsx scripts/gen-config-catalog.ts --check                     
 ### 4.6 提交 + 出补丁
 
 ```bash
-LEFTHOOK=0 git commit -m "fix(local): port both fixes onto 0.2.1-rc.3"
+LEFTHOOK=0 git commit -m "fix(local): port local fixes onto 0.2.1-rc.3"
 git diff dsh-v0.2.1-rc.3 HEAD -- packages/api/workspace-controller > patches/0001-....patch
 git diff dsh-v0.2.1-rc.3 HEAD -- packages/llm/llm-pi-ai             > patches/0002-....patch
 git diff dsh-v0.2.1-rc.2 HEAD -- docs/config-catalog.md docs/config-catalog.zh.md \
   '.agents/notes/implemented/bug-fix/*'                             > patches/0003-....patch
+git diff dsh-v0.2.1-rc.3 HEAD -- packages/subprocess/subprocess > patches/0004-git-config-env.patch
 ```
 
-**必做自检 1**：分支改动文件数 == 三个补丁里 `^diff --git` 的行数。
+**必做自检 1**：分支改动文件数 == 四个补丁里 `^diff --git` 的行数。
 这 1 秒的检查防的是"路径 glob 漏文件导致补丁集静默少东西"这个真实风险。
 
-**必做自检 2**：把三个补丁打到干净 tag 上，看能否重建出**完全相同**的 tree。
+**必做自检 2**：把四个补丁打到干净 tag 上，看能否重建出**完全相同**的 tree。
 这是唯一能证明"补丁集 = 这次移植的全部改动"的检查：
 
 ```bash
@@ -271,7 +286,7 @@ bash scripts/restart-web.sh 30        # 延迟 30 秒自我脱离重启（让消
 > 而窗口期恰恰是最想升级的时候（新版本刚出），所以别靠记忆，敲之前查一次 `dist-tags`。
 > 规则的本体是「**别信通道名，先查 `dist-tags`**」，而不是「`latest` 总是旧的」。
 
-出问题就 `bash scripts/rollback.sh 0.2.0-rc.1`。
+出问题就 `bash scripts/rollback.sh 0.2.0-rc.1`。新备份会保存当时安装的 `dsh-subprocess/lib/index.js`，包括尚未应用 `0004` 的原版。旧备份沿用目标版本随 npm 安装的 subprocess。
 
 ### 4.8 检查 profile 的 bundles 是否还够用（**别跳过**）
 

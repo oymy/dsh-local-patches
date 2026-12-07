@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 回滚：把 DSH 全局安装退回指定版本，并恢复该版本对应的两个修复产物。
+# 回滚：把 DSH 全局安装退回指定版本，并恢复该版本备份的本地修复产物。
 #
 # 依赖 switch.sh 当时留下的备份目录。若要回滚到的版本没有备份，
 # 请改用 switch.sh 重新构建并切换（它会现场生成备份）。
@@ -19,6 +19,7 @@ BACKUP_ROOT="${DSH_BACKUP:-$HOME/.cache/dsh-local-patches}"
 NPM_CACHE="${DSH_NPM_CACHE:-/tmp/dsh-npm-cache}"
 PROFILE_PKG="${DSH_PROFILE_PKG:-$HOME/.dsh/profiles/web/package.json}"
 BK="$BACKUP_ROOT/backup-$VERSION-patched"
+SP_DST="$GLOBAL/node_modules/@deepseek-ai/dsh-subprocess/lib/index.js"
 
 say() { printf '\n=== %s ===\n' "$*"; }
 
@@ -53,6 +54,14 @@ grep -q "REBUILD_BASE_MS" \
 grep -q "repeatReasoningBeforeEachToolCall" \
   "$GLOBAL/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js" \
   && echo "  ok: index.js 修复已恢复"
+
+if [ -f "$BK/dsh-subprocess-index.js" ]; then
+  cp "$BK/dsh-subprocess-index.js" "$SP_DST"
+  cmp "$BK/dsh-subprocess-index.js" "$SP_DST"
+  echo "  ok: subprocess/index.js 与备份一致"
+else
+  echo "  该备份未包含 subprocess；沿用目标版本随 npm 安装的产物"
+fi
 
 say "3. 恢复 profile manifest"
 cp "$BK/profile-web-package.json" "$PROFILE_PKG"

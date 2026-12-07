@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 DSH 全局安装切到指定版本，并在切换后换回两个本地修复产物。
+# 把 DSH 全局安装切到指定版本，并在切换后换回三个本地修复产物。
 #
 # 前置：clone 里对应分支已完成移植 + 测试 + 构建（README §4.2–4.5）。
 # 影响：**会替换正在运行的 dsh web 所使用的文件**，必须重启宿主才生效。
@@ -27,6 +27,8 @@ DROP_BUNDLE="@deepseek-ai/dsh-experimental-agent-team-web-profile"
 
 WS_SRC="$CLONE/packages/api/workspace-controller/lib/client.js"
 PI_SRC="$CLONE/packages/llm/llm-pi-ai/lib/index.js"
+SP_SRC="$CLONE/packages/subprocess/subprocess/lib/index.js"
+SP_DST="$GLOBAL/node_modules/@deepseek-ai/dsh-subprocess/lib/index.js"
 WS_DST="$GLOBAL/node_modules/@deepseek-ai/dsh-api-workspace-controller/lib/client.js"
 PI_DST="$GLOBAL/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js"
 
@@ -41,6 +43,7 @@ say "0. 前置校验（确认 clone 里是构建好的、带修复的产物）"
 [ -f "$PI_SRC" ] || { echo "缺少 ${PI_SRC}，先构建 llm-pi-ai" >&2; exit 1; }
 require_symbol "$WS_SRC" "REBUILD_BASE_MS" "待覆盖的 client.js"
 require_symbol "$PI_SRC" "repeatReasoningBeforeEachToolCall" "待覆盖的 index.js"
+require_symbol "$SP_SRC" "GIT_CONFIG_ENV_PATTERN" "待覆盖的 subprocess/index.js"
 CURRENT="$(node -p "require('${GLOBAL}/package.json').version" 2>/dev/null || echo unknown)"
 echo "  当前全局版本: $CURRENT"
 echo "  目标版本    : $VERSION"
@@ -52,6 +55,10 @@ BK="$BACKUP_ROOT/backup-$CURRENT-patched"
   cp "$WS_DST" "$BK/dsh-api-workspace-controller-client.js"
 [ -f "$BK/dsh-llm-pi-ai-index.js" ] || \
   cp "$PI_DST" "$BK/dsh-llm-pi-ai-index.js"
+# 旧版的完整快照没有 subprocess；保留快照原貌，以便回滚到当时的状态。
+if [ ! -f "$BK/profile-web-package.json" ] && [ -f "$SP_DST" ]; then
+  cp "$SP_DST" "$BK/dsh-subprocess-index.js"
+fi
 [ -f "$BK/profile-web-package.json" ] || \
   cp "$PROFILE_PKG" "$BK/profile-web-package.json"
 echo "  已备份到 $BK"
@@ -73,8 +80,12 @@ INSTALLED="$(node -p "require('${GLOBAL}/package.json').version")"
 echo "  全局版本现在是: $INSTALLED"
 [ "$INSTALLED" = "$VERSION" ] || { echo "FAIL: 期望 ${VERSION}，实际 $INSTALLED" >&2; exit 1; }
 
-say "4. 覆盖两个修复产物并验收"
-cp "$WS_SRC" "$WS_DST"; cp "$PI_SRC" "$PI_DST"
+say "4. 覆盖三个修复产物并验收"
+[ -f "$SP_DST" ] || { echo "FAIL: 全局安装中找不到 $SP_DST" >&2; exit 1; }
+cp "$WS_SRC" "$WS_DST"
+cp "$PI_SRC" "$PI_DST"
+cp "$SP_SRC" "$SP_DST"
+require_symbol "$SP_DST" "GIT_CONFIG_ENV_PATTERN" "全局 subprocess/index.js"
 require_symbol "$WS_DST" "REBUILD_BASE_MS" "全局 client.js"
 require_symbol "$WS_DST" "workspace-controller.client.generation" "全局 client.js"
 require_symbol "$WS_DST" "replacePinned" "全局 client.js"
@@ -99,6 +110,6 @@ cat <<'NEXT'
 下一步：
   1. bash scripts/restart-web.sh 30     # 延迟 30 秒、自我脱离地重启
   2. 浏览器硬刷新（Cmd+Shift+R）——宿主需重算 client bundle rev
-  3. 验证：dsh --version 对得上；页面能开；Agent Teams 面板在；两个 bug 场景各走一遍
+  3. 验证：dsh --version 对得上；页面能开；Agent Teams 面板在；三个修复场景各走一遍
 出问题：bash scripts/rollback.sh <上一个版本>
 NEXT

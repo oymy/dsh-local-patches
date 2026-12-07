@@ -1,0 +1,57 @@
+diff --git a/packages/subprocess/subprocess/src/index.ts b/packages/subprocess/subprocess/src/index.ts
+index b134ffb6c1..49eb1e8f0b 100644
+--- a/packages/subprocess/subprocess/src/index.ts
++++ b/packages/subprocess/subprocess/src/index.ts
+@@ -53,6 +53,10 @@ export type {
+  */
+ export const SENSITIVE_ENV_PATTERN = /KEY|PASSWORD|SECRET|TOKEN/i
+ 
++// Git reads these as a single configuration. Values can carry credentials, and
++// keeping a count without its keys makes even read-only Git commands fail.
++const GIT_CONFIG_ENV_PATTERN = /^GIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+)$/i
++
+ /**
+  * The ambient parent environment minus credential-shaped names and minus all
+  * `DSH_*` names — the canonical base every harness child starts from. `PATH`,
+@@ -73,6 +77,7 @@ export const SENSITIVE_ENV_PATTERN = /KEY|PASSWORD|SECRET|TOKEN/i
+ export function scrubbedParentEnv(): Record<string, string> {
+   const env: Record<string, string> = {}
+   for (const [key, value] of Object.entries(process.env)) {
++    if (GIT_CONFIG_ENV_PATTERN.test(key)) continue
+     if (value !== undefined && !SENSITIVE_ENV_PATTERN.test(key) && !key.toUpperCase().startsWith(DSH_ENV_PREFIX)) env[key] = value
+   }
+   // A child Node ignores the inherited proxy variables unless the flag this adds is set, so an MCP
+diff --git a/packages/subprocess/subprocess/tests/service.spec.ts b/packages/subprocess/subprocess/tests/service.spec.ts
+index b9b9c707c5..4d03dec407 100644
+--- a/packages/subprocess/subprocess/tests/service.spec.ts
++++ b/packages/subprocess/subprocess/tests/service.spec.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from 'vitest'
++import { describe, expect, it, vi } from 'vitest'
+ import { PassThrough } from 'node:stream'
+ import { Context } from '@deepseek-ai/cordis'
+ import { scrubbedParentEnv, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+@@ -78,6 +78,23 @@ describe('SubprocessRuntime seam', () => {
+     await expect(ctx.plugin(SecondService)).rejects.toThrow(/service "subprocess" has been registered/)
+   })
+ 
++  it('drops the entire ambient numbered Git config, including leftover values', () => {
++    vi.stubEnv('GIT_CONFIG_COUNT', '2')
++    vi.stubEnv('GIT_CONFIG_KEY_0', 'credential.helper')
++    vi.stubEnv('GIT_CONFIG_VALUE_0', '')
++    vi.stubEnv('GIT_CONFIG_KEY_1', 'http.extraHeader')
++    vi.stubEnv('GIT_CONFIG_VALUE_1', 'synthetic header')
++    vi.stubEnv('git_config_value_17', 'orphan')
++    vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
++    try {
++      const env = scrubbedParentEnv()
++      expect(Object.keys(env).filter(key => /^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+)$/i.test(key))).toEqual([])
++      expect(env.GIT_CONFIG_NOSYSTEM).toBe('1')
++    } finally {
++      vi.unstubAllEnvs()
++    }
++  })
++
+   it('scrubbedParentEnv drops credential-shaped and DSH_ names (case-insensitively) but keeps PATH', () => {
+     process.env.DSH_SCRUB_PROBE = 'stale'
+     process.env.dsh_scrub_probe_lower = 'stale'

@@ -9,7 +9,7 @@
 #   bash scripts/probe.sh 0.2.1-rc.3 0.2.0-rc.1 # 显式指定基线
 #   DSH_CLONE=/path/to/deepseek-harness bash scripts/probe.sh 0.2.1-rc.3
 #
-# 输出结论：三个补丁各自「可直接应用 / 冲突」、两个目标包是否被上游改到、
+# 输出结论：四个补丁各自「可直接应用 / 冲突」、三个目标包是否被上游改到、
 #           以及 bundle 依赖有没有搬家（功能静默消失的预警）。
 set -euo pipefail
 
@@ -23,7 +23,7 @@ CLONE="${DSH_CLONE:-$HOME/work/guardian/git/deepseek-harness}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PATCHES="$REPO/patches"
 TAG="dsh-v$VERSION"
-TARGETS=(packages/api/workspace-controller packages/llm/llm-pi-ai)
+TARGETS=(packages/api/workspace-controller packages/llm/llm-pi-ai packages/subprocess/subprocess)
 
 say() { printf '\n=== %s ===\n' "$*"; }
 
@@ -82,7 +82,7 @@ fi
 echo "  提交数 : $(git rev-list --count "$PREV_TAG..$TAG")"
 echo "  改动量 : $(git diff --shortstat "$PREV_TAG" "$TAG")"
 
-say "3. 两个目标包是否被上游改到（决定要不要做适配）"
+say "3. 三个目标包是否被上游改到（决定要不要做适配）"
 for p in "${TARGETS[@]}"; do
   n=$(git diff --name-only "$PREV_TAG" "$TAG" -- "$p" | wc -l | tr -d ' ')
   if [ "$n" = "0" ]; then
@@ -146,7 +146,8 @@ else
   echo "     ⚠️ 顺序：先跑 switch.sh（它会备份 profile），再改 bundles。"
 fi
 
-say "5. 三个补丁在该版本上能否直接应用"
+say "5. 补丁集在该版本上能否直接应用"
+[ -f "$PATCHES/0004-git-config-env.patch" ] || { echo "FAIL: 缺少 0004-git-config-env.patch" >&2; exit 1; }
 WT="$(mktemp -d /tmp/dsh-probe.XXXXXX)"
 cleanup() { git worktree remove --force "$WT" >/dev/null 2>&1 || true; rm -rf "$WT"; }
 trap cleanup EXIT
@@ -166,7 +167,7 @@ done
 
 say "结论"
 if [ "$CONFLICT" = "0" ]; then
-  echo "  ✅ 三个补丁全部可直接应用——这次升级是机械的，按 README §4.2 往下走即可。"
+  echo "  ✅ $READY 个补丁全部可直接应用——这次升级是机械的，按 README §4.2 往下走即可。"
 else
   echo "  ⚠️ $CONFLICT 个补丁冲突（$READY 个干净）。"
   echo "     若冲突只在 README.i18n.yaml / docs/config-catalog.*，那是生成文件，"
