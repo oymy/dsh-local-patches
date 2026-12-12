@@ -4,11 +4,11 @@
 
 本仓库**只装补丁和脚本，不装 DSH 源码**。升级时从上游拉取，打完补丁再构建。
 
-> **`patches/` 当前面向 `0.2.3-alpha.4`**。历史版本补丁在 `patches/archive/<version>/`。
+> **`patches/` 当前面向 `0.3.0-alpha.1`**。历史版本补丁在 `patches/archive/<version>/`。
 > 补丁只对各自的目标版本有效，跨版本用前先 `probe.sh`。
 >
 > 通道快照（**2026-11-19**，会过时，用时现查）：`latest` = `0.2.1-rc.5`，
-> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.2.3-alpha.4`。
+> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.3.0-alpha.1`。
 > 查命令：`npm view @deepseek-ai/dsh dist-tags`。
 
 ---
@@ -46,7 +46,7 @@ topics            : ai-agents, cordis, dsh, dsh-plugin
 | `0001-workspace-stream-rebuild` | `@deepseek-ai/dsh-api-workspace-controller`（client 面） | 工作区状态流在收到 opening snapshot 之前断掉，UI 卡死。补丁在载体重试耗尽后**重建流**，退避基数 `REBUILD_BASE_MS` |
 | `0002-responses-reasoning-replay` | `@deepseek-ai/dsh-llm-pi-ai` | OpenAI **Responses** 协议下，历史里签名过的 reasoning/text 序言需要在**每次工具调用前重放**，且配对的 tool output 必须相邻。由 `repeatReasoningBeforeEachToolCallModels` 开关按模型启用 |
 | `0003-docs-and-notes` | `docs/`、`.agents/notes/` | 让上游的 doc-sync / i18n 一致性门禁通过 |
-| `0004-git-config-env` | `@deepseek-ai/dsh-subprocess` | 保持子进程收到的 Git 环境配置一致，修复 Git 启动时解析配置失败的问题 |
+| `0004-git-config-env` | `@deepseek-ai/dsh-subprocess` | 启动子进程时一并清除继承的 `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_n` 和 `GIT_CONFIG_VALUE_n`，避免残缺的配置组导致 Git 启动失败 |
 
 > **前两个修复的背景不同。**
 > `0002` 的注释自己写着 *"Some DeepSeek-compatible gateways require every call/output pair to be adjacent"* ——
@@ -219,9 +219,9 @@ rm tsdown.tmp-build.config.ts
 (
   cd packages/subprocess/subprocess
   ../../../node_modules/.bin/tsc -b tsconfig.json --force &&
-    ../../../node_modules/.bin/tsdown --config tsdown.config.ts
+    ../../../node_modules/.bin/tsdown --config tsdown.config.ts &&
+    grep -Fq GIT_CONFIG_ENV_PATTERN lib/index.js
 )
-grep -Fq GIT_CONFIG_ENV_PATTERN packages/subprocess/subprocess/lib/index.js
 ```
 
 ### 4.5 重新生成文档（冲突的生成文件）
@@ -387,6 +387,8 @@ git diff <旧tag> <新tag> -- packages/bundle/web-app/package.json packages/bund
 
 | 升级 | commits / 文件 | 目标包有改动吗 | 补丁冲突 |
 |---|---|---|---|
+| `0.2.3-alpha.4` → `0.3.0-alpha.1` | 744 / 3763 | ⚠️ `llm-pi-ai` 18 文件（但 `adapter.ts`/`context.ts` 的改动区域未变） | ✅ 仅 3 处 README 文档冲突（新增段落 vs 我们的段落，双方保留） |
+| `0.2.3-alpha.3` → `0.2.3-alpha.4` | 737 / 4005 | ✅ `adapter.ts` 有真改动 | ✅ `adapter.ts` 1 处（假冲突，两边保留） |
 | `0.2.2-rc.4` → `0.2.2-rc.5` | 5 / 433 | ❌ 只改 `package.json` | 无（**三个补丁直接应用**） |
 | `0.2.2-rc.3` → `0.2.2-rc.4` | 8 / 395 | ❌ 只改 `package.json` | 无（**三个补丁直接应用**） |
 | `0.2.2-rc.2` → `0.2.2-rc.3` | 6 / 515 | ❌ 只改 `package.json` | 无（**三个补丁直接应用**） |

@@ -1,5 +1,5 @@
 diff --git a/packages/llm/llm-pi-ai/README.i18n.yaml b/packages/llm/llm-pi-ai/README.i18n.yaml
-index e5113ac819..5ab598abb1 100644
+index cfdf30ddab..8bbf48db8a 100644
 --- a/packages/llm/llm-pi-ai/README.i18n.yaml
 +++ b/packages/llm/llm-pi-ai/README.i18n.yaml
 @@ -21,8 +21,8 @@
@@ -17,15 +17,15 @@ index e5113ac819..5ab598abb1 100644
    en: 376f83206858b601
    zh: 38bb6993609c96a6
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
--  en: 313aeae7900d1cae
--  zh: 58a2fb51976d51fe
-+  en: 94854023c77facfb
-+  zh: 8761661d6919e1e5
+-  en: 99b0a951c7d55c47
+-  zh: 9116c2f332b1cb70
++  en: 73ac4f6b7c8c6de7
++  zh: c63e8eeb12e987dd
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
    en: 841bbf7d06489b57
    zh: 93e6bfa1dcb694a6
 diff --git a/packages/llm/llm-pi-ai/README.md b/packages/llm/llm-pi-ai/README.md
-index f9d998c9a3..54fe1dd8b1 100644
+index c6a73434ed..d59bea0702 100644
 --- a/packages/llm/llm-pi-ai/README.md
 +++ b/packages/llm/llm-pi-ai/README.md
 @@ -85,6 +85,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
@@ -36,9 +36,9 @@ index f9d998c9a3..54fe1dd8b1 100644
  | `defaultContextWindow` | `1,000,000` | Capacity fallback for undescribed models |
  | `defaultMaxTokens` | `128,000` | Output-cap fallback for undescribed models |
  | `requestImagePixelBudget` | `4,194,304` | Total-pixel budget for each deterministic request image |
-@@ -141,6 +142,8 @@ Exact-model metadata lists `reasoning.efforts` from least to greatest selectable
+@@ -143,6 +144,8 @@ For self-hosted Chat Completions endpoints, `thinkingTokenBudgetField` selects t
  
- For self-hosted Chat Completions endpoints, `thinkingTokenBudgetField` selects the reasoning-budget parameter, and `vllmPriority` sets an integer scheduler priority when the server enables priority scheduling. Template arguments accept `$var: thinking.budget`. `openai-responses` gateways can set `supportsMaxOutputTokens: false` to omit `max_output_tokens`; Azure and Codex transports ignore this shared compatibility field. These controls are opt-in; catalog-owned Anthropic effort and fallback capabilities are not configurable switches.
+ An `anthropic-messages` route whose endpoint accepts them can declare `supportsMidConvoSystemMessages` and `supportsMidConvoToolChanges`. Declared together, they keep the request's `tools` list unchanged while tools are added or removed during a conversation: the route sends each change as a `tool_addition` or `tool_removal` block in a later `system` message, with the `inline-tools-2026-09-15` beta. A model the installed catalog does not list needs this declaration on every route, because it has no catalog entry to inherit the capabilities from. `supportsMidConvoToolChanges` alone has no effect. A catalog route whose endpoint does not accept these request forms sets the field to `false` and then sends the current tools in `tools`. A route that sets its own `anthropic-beta` header must name that beta there, because the configured header replaces the list pi-ai computes.
  
 +An `openai-responses` route can add model IDs to `repeatReasoningBeforeEachToolCallModels` when its gateway requires each historical function call and matching output to be adjacent. For a completed multi-call response, the adapter repeats the signed reasoning plus any preceding commentary for each call, splits the assistant replay, and interleaves the matching result immediately after that call. This changes only the outgoing projection, not durable session content. Profile resolution rejects an unknown model or one using another protocol.
 +
@@ -46,7 +46,7 @@ index f9d998c9a3..54fe1dd8b1 100644
  
  Each operation captures the current `providers` Config reference. New or changed provider profiles are validated before form persistence; unchanged catalog failures remain editable. Route-set or retry-policy changes update registration atomically, preserving previous routes if another adapter owns a requested route. A provider row applies a changed profile field in place and validates the changed row before it is stored; a row whose route another adapter owns fails alone. After a configuration reload moves rows, the adapter re-evaluates which declaration of each route is in effect.
 diff --git a/packages/llm/llm-pi-ai/README.zh.md b/packages/llm/llm-pi-ai/README.zh.md
-index 11918a6354..e81a0de025 100644
+index 972383aec7..f13c22dba8 100644
 --- a/packages/llm/llm-pi-ai/README.zh.md
 +++ b/packages/llm/llm-pi-ai/README.zh.md
 @@ -85,6 +85,7 @@ kind: "package-reference"
@@ -57,9 +57,9 @@ index 11918a6354..e81a0de025 100644
  | `defaultContextWindow` | `1,000,000` | 未描述模型的容量回退 |
  | `defaultMaxTokens` | `128,000` | 未描述模型的输出上限回退 |
  | `requestImagePixelBudget` | `4,194,304` | 每张确定性请求图片的总像素预算 |
-@@ -141,6 +142,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
+@@ -143,6 +144,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
  
- 对于自托管 Chat Completions 端点，`thinkingTokenBudgetField` 选择推理预算参数，`vllmPriority` 在服务端启用优先级调度时设置整数调度优先级。模板参数接受 `$var: thinking.budget`。`openai-responses` 网关可设置 `supportsMaxOutputTokens: false` 来省略 `max_output_tokens`；Azure 与 Codex 传输会忽略这个共享兼容字段。这些控制均需显式启用；目录拥有的 Anthropic effort 和回退能力不是可配置开关。
+ 端点接受时，`anthropic-messages` 路由可以声明 `supportsMidConvoSystemMessages` 和 `supportsMidConvoToolChanges`。两者同时声明后，对话期间添加或移除工具时，请求的 `tools` 列表保持不变：路由把每次变化作为 `tool_addition` 或 `tool_removal` 块放在后续 `system` 消息中发送，并携带 `inline-tools-2026-09-15` beta。已安装目录未收录的模型在任何路由上都需要这项声明，因为它没有可继承这些能力的目录条目。只声明 `supportsMidConvoToolChanges` 不产生效果。端点不接受这些请求形式的目录路由把该字段设为 `false`，随后在 `tools` 中发送当前工具。路由自行设置 `anthropic-beta` 请求头时，必须在其中写出该 beta，因为配置的请求头会替换 pi-ai 计算出的列表。
  
 +当 `openai-responses` 网关要求每个历史函数调用都与对应输出紧邻时，路由可以向 `repeatReasoningBeforeEachToolCallModels` 添加模型 ID。对于已完成的多调用响应，适配器会为每个调用重复带签名推理及其前置说明文字，拆分 assistant 回放，并把匹配结果紧跟在该调用后。这只改变发出的投影，不改变持久会话内容。Profile 解析会拒绝未知模型或使用其他协议的模型。
 +
@@ -67,10 +67,10 @@ index 11918a6354..e81a0de025 100644
  
  每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。提供方条目的 profile 字段变化会就地生效，变更后的条目在保存前校验；路由已被其他适配器拥有的条目只让自身失败。配置重载移动条目后，适配器会重新判定每条路由由哪处声明生效。
 diff --git a/packages/llm/llm-pi-ai/src/adapter.ts b/packages/llm/llm-pi-ai/src/adapter.ts
-index 7db6e1d885..5a1de3b1ea 100644
+index 7aca96e099..f77d97dfa8 100644
 --- a/packages/llm/llm-pi-ai/src/adapter.ts
 +++ b/packages/llm/llm-pi-ai/src/adapter.ts
-@@ -60,7 +60,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
+@@ -65,7 +65,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
  import { brandString } from '@deepseek-ai/dsh-brand'
  import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
  import type { ResolvedPiAiProviderProfile } from './config.ts'
@@ -79,7 +79,7 @@ index 7db6e1d885..5a1de3b1ea 100644
  import { resolveImageRequestBudget } from './image-policy.ts'
  import { conversationUpdates, createModels, getSupportedThinkingLevels } from './models.ts'
  import { toStreamChunks } from './stream.ts'
-@@ -484,12 +484,18 @@ export class PiAiAdapter extends LlmAdapter {
+@@ -512,12 +512,18 @@ export class PiAiAdapter extends LlmAdapter {
          }, onReplayDegrade, updates.systemPromptUpdate === 'in-history', prefixDigests)
        const manualThinking = model.reasoning && reasoning !== undefined && reasoning !== 'off'
          && (model as Model<'anthropic-messages'>).compat?.forceAdaptiveThinking !== true
@@ -100,7 +100,7 @@ index 7db6e1d885..5a1de3b1ea 100644
          ...profileOptions(profile, reasoning, apiKey),
          onResponse: (response) => { lastResponse = response },
 diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
-index 5ee89adda3..61f70ef208 100644
+index f0ad4799fa..6e64fc46a3 100644
 --- a/packages/llm/llm-pi-ai/src/config.ts
 +++ b/packages/llm/llm-pi-ai/src/config.ts
 @@ -166,6 +166,13 @@ export interface PiAiProviderProfile {
@@ -117,7 +117,7 @@ index 5ee89adda3..61f70ef208 100644
    /** Provider-neutral pi-ai reasoning level. */
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
-@@ -388,6 +395,7 @@ const profile = z.object({
+@@ -390,6 +397,7 @@ const profile = z.object({
    defaultMaxTokens: z.number().step(1).min(1).default(DEFAULT_MAX_TOKENS),
    defaultInput: z.array(z.union(MODALITIES)).default([...DEFAULT_INPUT]),
    headers: z.dict(z.string()),
@@ -125,7 +125,7 @@ index 5ee89adda3..61f70ef208 100644
    reasoning: z.union(THINKING_LEVELS),
    thinkingBudgets,
    cacheRetention: z.union(['none', 'short', 'long']),
-@@ -581,6 +589,21 @@ export function resolveProfiles(
+@@ -583,6 +591,21 @@ export function resolveProfiles(
          defaultMaxTokens: source.defaultMaxTokens ?? DEFAULT_MAX_TOKENS,
        }, validation)
        catalogError = catalog.modelErrors.values().next().value

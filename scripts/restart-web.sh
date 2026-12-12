@@ -76,6 +76,15 @@ cd "$WORKDIR" || { echo "FAIL: cannot cd $WORKDIR"; exit 1; }
 export PATH="$NODE_BIN:$PATH"
 export HOME="${HOME:-$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)}"
 
+# 清理从 IDE/Agent 执行器继承的本机代理变量（如 127.0.0.1:7890），
+# 否则请求公司网关 bifrost.advai.net 会走外部代理出口 IP 被 nginx 403 拦截。
+if [ "${DSH_KEEP_PROXY:-0}" != "1" ]; then
+  unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+else
+  export NO_PROXY="${NO_PROXY:+${NO_PROXY},}.advai.net,.advance.ai"
+  export no_proxy="${no_proxy:+${no_proxy},}.advai.net,.advance.ai"
+fi
+
 echo "starting: node $NODE_BIN/dsh web   (cwd=$WORKDIR)"
 nohup node "$NODE_BIN/dsh" web >> "$LOG" 2>&1 &
 NEW=$!
