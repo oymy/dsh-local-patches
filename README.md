@@ -4,11 +4,11 @@
 
 本仓库**只装补丁和脚本，不装 DSH 源码**。升级时从上游拉取，打完补丁再构建。
 
-> **`patches/` 当前面向 `0.3.0-rc.1`**。历史版本补丁在 `patches/archive/<version>/`。
+> **`patches/` 当前面向 `0.3.0-rc.2`**。历史版本补丁在 `patches/archive/<version>/`。
 > 补丁只对各自的目标版本有效，跨版本用前先 `probe.sh`。
 >
 > 通道快照（**2026-11-19**，会过时，用时现查）：`latest` = `0.2.1-rc.5`，
-> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.3.0-rc.1`。
+> `latest` = `next` = `0.2.2-rc.5`，`alpha` = `0.3.0-rc.2`。
 > 查命令：`npm view @deepseek-ai/dsh dist-tags`。
 
 ---
@@ -387,7 +387,7 @@ git diff <旧tag> <新tag> -- packages/bundle/web-app/package.json packages/bund
 
 | 升级 | commits / 文件 | 目标包有改动吗 | 补丁冲突 |
 |---|---|---|---|
-| `0.2.3-alpha.4` → `0.3.0-rc.1` | 744 / 3763 | ⚠️ `llm-pi-ai` 18 文件（但 `adapter.ts`/`context.ts` 的改动区域未变） | ✅ 仅 3 处 README 文档冲突（新增段落 vs 我们的段落，双方保留） |
+| `0.2.3-alpha.4` → `0.3.0-rc.2` | 744 / 3763 | ⚠️ `llm-pi-ai` 18 文件（但 `adapter.ts`/`context.ts` 的改动区域未变） | ✅ 仅 3 处 README 文档冲突（新增段落 vs 我们的段落，双方保留） |
 | `0.2.3-alpha.3` → `0.2.3-alpha.4` | 737 / 4005 | ✅ `adapter.ts` 有真改动 | ✅ `adapter.ts` 1 处（假冲突，两边保留） |
 | `0.2.2-rc.4` → `0.2.2-rc.5` | 5 / 433 | ❌ 只改 `package.json` | 无（**三个补丁直接应用**） |
 | `0.2.2-rc.3` → `0.2.2-rc.4` | 8 / 395 | ❌ 只改 `package.json` | 无（**三个补丁直接应用**） |
