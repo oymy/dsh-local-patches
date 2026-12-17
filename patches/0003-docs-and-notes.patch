@@ -90,7 +90,7 @@ index 0000000000..616d926760
 +
 +部署只能列出由具有此校验规则的网关提供的模型。会话日志仍是原始响应的真源；已配置路由以确定性方式投影相邻的调用/输出对。单元测试固定了说明文字前导段、无签名推理、结果匹配、多调用排序、未知模型与协议校验，以及适配器分派行为。
 diff --git a/docs/config-catalog.md b/docs/config-catalog.md
-index 78c6fe3d38..176ffebf44 100644
+index 88f35b9409..01d7445999 100644
 --- a/docs/config-catalog.md
 +++ b/docs/config-catalog.md
 @@ -3026,6 +3026,13 @@ export interface PiAiProviderProfile {
@@ -108,7 +108,7 @@ index 78c6fe3d38..176ffebf44 100644
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
 diff --git a/docs/config-catalog.zh.md b/docs/config-catalog.zh.md
-index 1f34e8a9a7..baf6bccacf 100644
+index 9eee3cd246..493f0ea52b 100644
 --- a/docs/config-catalog.zh.md
 +++ b/docs/config-catalog.zh.md
 @@ -3028,6 +3028,13 @@ export interface PiAiProviderProfile {
