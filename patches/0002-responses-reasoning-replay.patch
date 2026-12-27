@@ -1,15 +1,15 @@
 diff --git a/packages/llm/llm-pi-ai/README.i18n.yaml b/packages/llm/llm-pi-ai/README.i18n.yaml
-index 153b694593..55eacd49f9 100644
+index cf61c9cfde..62ce5e42c7 100644
 --- a/packages/llm/llm-pi-ai/README.i18n.yaml
 +++ b/packages/llm/llm-pi-ai/README.i18n.yaml
 @@ -21,8 +21,8 @@
    en: f3b761c7c7ecb82f
    zh: e10d999aa348ef86
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes:
--  en: dfbaeaca5a43e3af
--  zh: 9c852c203d0d3b2f
-+  en: 3296e2161e4a6444
-+  zh: 0fee8bc31caddd0a
+-  en: 081a1eaf2255077f
+-  zh: 94ffaf9194094f5a
++  en: c7e5ff4c6737cf41
++  zh: cb5c96c0121ac983
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/add-a-route-from-another-composition-layer:
    en: 78c8cd4f901dedbc
    zh: ea57ceceb461f934
@@ -17,15 +17,15 @@ index 153b694593..55eacd49f9 100644
    en: 376f83206858b601
    zh: 38bb6993609c96a6
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
--  en: 99b0a951c7d55c47
--  zh: 9116c2f332b1cb70
-+  en: 73ac4f6b7c8c6de7
-+  zh: c63e8eeb12e987dd
+-  en: 601559827df16a9a
+-  zh: b0eb8c74be757289
++  en: 0c567e94f599afc7
++  zh: 7f9517000d17bce5
  /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
    en: 841bbf7d06489b57
    zh: 93e6bfa1dcb694a6
 diff --git a/packages/llm/llm-pi-ai/README.md b/packages/llm/llm-pi-ai/README.md
-index 2935a2d422..fdb629610a 100644
+index 56636626a6..b6037282a8 100644
 --- a/packages/llm/llm-pi-ai/README.md
 +++ b/packages/llm/llm-pi-ai/README.md
 @@ -85,6 +85,7 @@ Each profile may set a `retryPolicy`; omission uses normal mode with five retrie
@@ -36,9 +36,9 @@ index 2935a2d422..fdb629610a 100644
  | `defaultContextWindow` | `1,000,000` | Capacity fallback for undescribed models |
  | `defaultMaxTokens` | `128,000` | Output-cap fallback for undescribed models |
  | `requestImagePixelBudget` | `4,194,304` | Total-pixel budget for each deterministic request image |
-@@ -143,6 +144,8 @@ For self-hosted Chat Completions endpoints, `thinkingTokenBudgetField` selects t
+@@ -147,6 +148,8 @@ An `anthropic-messages` route whose endpoint accepts them can declare `supportsM
  
- An `anthropic-messages` route whose endpoint accepts them can declare `supportsMidConvoSystemMessages` and `supportsMidConvoToolChanges`. Declared together, they keep the request's `tools` list unchanged while tools are added or removed during a conversation: the route sends each change as a `tool_addition` or `tool_removal` block in a later `system` message, with the `inline-tools-2026-09-15` beta. A model the installed catalog does not list needs this declaration on every route, because it has no catalog entry to inherit the capabilities from. `supportsMidConvoToolChanges` alone has no effect. A catalog route whose endpoint does not accept these request forms sets the field to `false` and then sends the current tools in `tools`. A route that sets its own `anthropic-beta` header must name that beta there, because the configured header replaces the list pi-ai computes.
+ A Gemini route takes `thinkingConfig` and `requiresToolCallId`. The installed catalog sets both on its Google models. For a model it does not list, pi-ai decides from the model id, so a Gemini 3 or later model under an id that pi-ai does not recognize, such as `gemini-helium` on a hand-declared route, receives a token budget and no tool call ids until the route or model sets `thinkingConfig: level` and `requiresToolCallId: true`.
  
 +An `openai-responses` route can add model IDs to `repeatReasoningBeforeEachToolCallModels` when its gateway requires each historical function call and matching output to be adjacent. For a completed multi-call response, the adapter repeats the signed reasoning plus any preceding commentary for each call, splits the assistant replay, and interleaves the matching result immediately after that call. This changes only the outgoing projection, not durable session content. Profile resolution rejects an unknown model or one using another protocol.
 +
@@ -46,7 +46,7 @@ index 2935a2d422..fdb629610a 100644
  
  Each operation captures the current `providers` Config reference. New or changed provider profiles are validated before form persistence; unchanged catalog failures remain editable. Route-set or retry-policy changes update registration atomically, preserving previous routes if another adapter owns a requested route. A provider row applies a changed profile field in place and validates the changed row before it is stored; a row whose route another adapter owns fails alone. After a configuration reload moves rows, the adapter re-evaluates which declaration of each route is in effect.
 diff --git a/packages/llm/llm-pi-ai/README.zh.md b/packages/llm/llm-pi-ai/README.zh.md
-index ea25e461b7..09b7a21f67 100644
+index 325c79dece..51b3099fd5 100644
 --- a/packages/llm/llm-pi-ai/README.zh.md
 +++ b/packages/llm/llm-pi-ai/README.zh.md
 @@ -85,6 +85,7 @@ kind: "package-reference"
@@ -57,9 +57,9 @@ index ea25e461b7..09b7a21f67 100644
  | `defaultContextWindow` | `1,000,000` | 未描述模型的容量回退 |
  | `defaultMaxTokens` | `128,000` | 未描述模型的输出上限回退 |
  | `requestImagePixelBudget` | `4,194,304` | 每张确定性请求图片的总像素预算 |
-@@ -143,6 +144,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
+@@ -147,6 +148,8 @@ profile 的 `models` 列表会替换而非扩展路由的已安装目录；每
  
- 端点接受时，`anthropic-messages` 路由可以声明 `supportsMidConvoSystemMessages` 和 `supportsMidConvoToolChanges`。两者同时声明后，对话期间添加或移除工具时，请求的 `tools` 列表保持不变：路由把每次变化作为 `tool_addition` 或 `tool_removal` 块放在后续 `system` 消息中发送，并携带 `inline-tools-2026-09-15` beta。已安装目录未收录的模型在任何路由上都需要这项声明，因为它没有可继承这些能力的目录条目。只声明 `supportsMidConvoToolChanges` 不产生效果。端点不接受这些请求形式的目录路由把该字段设为 `false`，随后在 `tools` 中发送当前工具。路由自行设置 `anthropic-beta` 请求头时，必须在其中写出该 beta，因为配置的请求头会替换 pi-ai 计算出的列表。
+ Gemini 路由可设置 `thinkingConfig` 和 `requiresToolCallId`。已安装目录为其中的 Google 模型设置了这两项。对于目录未收录的模型，pi-ai 根据模型 id 判断，因此使用 pi-ai 无法识别的 id 的 Gemini 3 或更新模型（例如手工声明路由上的 `gemini-helium`）会收到 token 预算且不带工具调用 id，直到路由或模型设置 `thinkingConfig: level` 和 `requiresToolCallId: true`。
  
 +当 `openai-responses` 网关要求每个历史函数调用都与对应输出紧邻时，路由可以向 `repeatReasoningBeforeEachToolCallModels` 添加模型 ID。对于已完成的多调用响应，适配器会为每个调用重复带签名推理及其前置说明文字，拆分 assistant 回放，并把匹配结果紧跟在该调用后。这只改变发出的投影，不改变持久会话内容。Profile 解析会拒绝未知模型或使用其他协议的模型。
 +
@@ -67,10 +67,10 @@ index ea25e461b7..09b7a21f67 100644
  
  每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。提供方条目的 profile 字段变化会就地生效，变更后的条目在保存前校验；路由已被其他适配器拥有的条目只让自身失败。配置重载移动条目后，适配器会重新判定每条路由由哪处声明生效。
 diff --git a/packages/llm/llm-pi-ai/src/adapter.ts b/packages/llm/llm-pi-ai/src/adapter.ts
-index 7aca96e099..f77d97dfa8 100644
+index ba701a773e..1a2b9192db 100644
 --- a/packages/llm/llm-pi-ai/src/adapter.ts
 +++ b/packages/llm/llm-pi-ai/src/adapter.ts
-@@ -65,7 +65,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
+@@ -45,7 +45,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attac
  import { brandString } from '@deepseek-ai/dsh-brand'
  import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
  import type { ResolvedPiAiProviderProfile } from './config.ts'
@@ -79,7 +79,7 @@ index 7aca96e099..f77d97dfa8 100644
  import { resolveImageRequestBudget } from './image-policy.ts'
  import { conversationUpdates, createModels, getSupportedThinkingLevels } from './models.ts'
  import { toStreamChunks } from './stream.ts'
-@@ -512,12 +512,18 @@ export class PiAiAdapter extends LlmAdapter {
+@@ -478,12 +478,18 @@ export class PiAiAdapter extends LlmAdapter {
          }, onReplayDegrade, updates.systemPromptUpdate === 'in-history', prefixDigests)
        const manualThinking = model.reasoning && reasoning !== undefined && reasoning !== 'off'
          && (model as Model<'anthropic-messages'>).compat?.forceAdaptiveThinking !== true
@@ -100,10 +100,10 @@ index 7aca96e099..f77d97dfa8 100644
          ...profileOptions(profile, reasoning, apiKey),
          onResponse: (response) => { lastResponse = response },
 diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
-index f0ad4799fa..6e64fc46a3 100644
+index d4edf9dee6..9e7780dff4 100644
 --- a/packages/llm/llm-pi-ai/src/config.ts
 +++ b/packages/llm/llm-pi-ai/src/config.ts
-@@ -166,6 +166,13 @@ export interface PiAiProviderProfile {
+@@ -161,6 +161,13 @@ export interface PiAiProviderProfile {
    defaultInput?: PiAiModality[]
    /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
    headers?: Record<string, string>
@@ -117,7 +117,7 @@ index f0ad4799fa..6e64fc46a3 100644
    /** Provider-neutral pi-ai reasoning level. */
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
-@@ -390,6 +397,7 @@ const profile = z.object({
+@@ -381,6 +388,7 @@ const profile = z.object({
    defaultMaxTokens: z.number().step(1).min(1).default(DEFAULT_MAX_TOKENS),
    defaultInput: z.array(z.union(MODALITIES)).default([...DEFAULT_INPUT]),
    headers: z.dict(z.string()),
@@ -125,7 +125,7 @@ index f0ad4799fa..6e64fc46a3 100644
    reasoning: z.union(THINKING_LEVELS),
    thinkingBudgets,
    cacheRetention: z.union(['none', 'short', 'long']),
-@@ -583,6 +591,21 @@ export function resolveProfiles(
+@@ -574,6 +582,21 @@ export function resolveProfiles(
          defaultMaxTokens: source.defaultMaxTokens ?? DEFAULT_MAX_TOKENS,
        }, validation)
        catalogError = catalog.modelErrors.values().next().value
@@ -148,7 +148,7 @@ index f0ad4799fa..6e64fc46a3 100644
          provider,
          displayName,
 diff --git a/packages/llm/llm-pi-ai/src/context.ts b/packages/llm/llm-pi-ai/src/context.ts
-index 9641927836..96eb9d1d08 100644
+index 82eef39503..8fe261e6e9 100644
 --- a/packages/llm/llm-pi-ai/src/context.ts
 +++ b/packages/llm/llm-pi-ai/src/context.ts
 @@ -15,7 +15,7 @@ import type {
@@ -160,7 +160,7 @@ index 9641927836..96eb9d1d08 100644
  import { toPiAssistant } from './replay.ts'
  import type { PrefixDigests } from './prefix-binding.ts'
  import { requestImageDimensions } from '@deepseek-ai/dsh-attachment'
-@@ -215,6 +215,88 @@ function appendSharedHistory(
+@@ -220,6 +220,88 @@ function appendSharedHistory(
    return false
  }
  
@@ -281,7 +281,7 @@ index 5fec34efa2..d8e5592564 100644
  
  describe('modality schema boundary', () => {
 diff --git a/packages/llm/llm-pi-ai/tests/convert.spec.ts b/packages/llm/llm-pi-ai/tests/convert.spec.ts
-index 2d9f15006b..e2ce32c02e 100644
+index f52bff93d5..2c8371db6d 100644
 --- a/packages/llm/llm-pi-ai/tests/convert.spec.ts
 +++ b/packages/llm/llm-pi-ai/tests/convert.spec.ts
 @@ -6,7 +6,7 @@ import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'
@@ -293,7 +293,7 @@ index 2d9f15006b..e2ce32c02e 100644
  import { toPiReplayState } from '../src/replay.ts'
  import { mapStopReason, mapUsage, toStreamChunks } from '../src/stream.ts'
  import { brandString } from '@deepseek-ai/dsh-brand'
-@@ -404,6 +404,211 @@ describe('toPiContext', () => {
+@@ -403,6 +403,211 @@ describe('toPiContext', () => {
      })
    })
  
