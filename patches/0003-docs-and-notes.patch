@@ -90,10 +90,10 @@ index 0000000000..616d926760
 +
 +部署只能列出由具有此校验规则的网关提供的模型。会话日志仍是原始响应的真源；已配置路由以确定性方式投影相邻的调用/输出对。单元测试固定了说明文字前导段、无签名推理、结果匹配、多调用排序、未知模型与协议校验，以及适配器分派行为。
 diff --git a/docs/config-catalog.md b/docs/config-catalog.md
-index f08af8cfff..2f13404a5d 100644
+index 5fe626fd48..f752973eba 100644
 --- a/docs/config-catalog.md
 +++ b/docs/config-catalog.md
-@@ -3142,6 +3142,13 @@ export interface PiAiProviderProfile {
+@@ -3194,6 +3194,13 @@ export interface PiAiProviderProfile {
    defaultInput?: PiAiModality[]
    /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
    headers?: Record<string, string>
@@ -108,10 +108,10 @@ index f08af8cfff..2f13404a5d 100644
    reasoning?: ModelThinkingLevel
    /** Token budgets used by reasoning providers that support them. */
 diff --git a/docs/config-catalog.zh.md b/docs/config-catalog.zh.md
-index b56cd2e463..423a4d10a7 100644
+index ec7f842250..435f5f5ffb 100644
 --- a/docs/config-catalog.zh.md
 +++ b/docs/config-catalog.zh.md
-@@ -3144,6 +3144,13 @@ export interface PiAiProviderProfile {
+@@ -3196,6 +3196,13 @@ export interface PiAiProviderProfile {
    defaultInput?: PiAiModality[]
    /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
    headers?: Record<string, string>

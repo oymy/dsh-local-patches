@@ -14,6 +14,7 @@ if [ -z "$VERSION" ]; then
   exit 2
 fi
 
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GLOBAL="${DSH_GLOBAL:-$(npm root -g 2>/dev/null)/@deepseek-ai/dsh}"
 BACKUP_ROOT="${DSH_BACKUP:-$HOME/.cache/dsh-local-patches}"
 NPM_CACHE="${DSH_NPM_CACHE:-/tmp/dsh-npm-cache}"
@@ -77,5 +78,9 @@ else
   exit 1
 fi
 
+if [ "${DSH_SKIP_RESTART:-0}" != "1" ] && lsof -nP -iTCP:${DSH_PORT:-3080} -sTCP:LISTEN >/dev/null 2>&1; then
+  say "5. 安排正在运行的 Web 宿主重启"
+  bash "$REPO/scripts/restart-web.sh" "${DSH_RESTART_DELAY:-30}"
+fi
 say "结果"
-echo "  已回滚到 $VERSION + 本地修复。重启生效：bash scripts/restart-web.sh 30"
+echo "  已回滚到 $VERSION + 本地修复。若 Web 正在运行，将在延迟后重启生效。"

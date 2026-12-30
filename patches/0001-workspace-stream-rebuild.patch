@@ -1,5 +1,5 @@
 diff --git a/packages/api/workspace-controller/src/client/index.ts b/packages/api/workspace-controller/src/client/index.ts
-index b0219427ec..d26d3ee46d 100644
+index 5c1e339b77..afc0814084 100644
 --- a/packages/api/workspace-controller/src/client/index.ts
 +++ b/packages/api/workspace-controller/src/client/index.ts
 @@ -7,6 +7,7 @@ import {
@@ -154,7 +154,7 @@ index b0219427ec..d26d3ee46d 100644
    )
  }
 diff --git a/packages/api/workspace-controller/tests/transport.client.spec.ts b/packages/api/workspace-controller/tests/transport.client.spec.ts
-index 76ed5700e0..e799c82320 100644
+index 4a9a286d86..40c9c78c39 100644
 --- a/packages/api/workspace-controller/tests/transport.client.spec.ts
 +++ b/packages/api/workspace-controller/tests/transport.client.spec.ts
 @@ -133,12 +133,16 @@ describe('Workspace Controller Client apply', () => {

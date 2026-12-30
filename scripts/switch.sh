@@ -2,7 +2,7 @@
 # 把 DSH 全局安装切到指定版本，并在切换后换回三个本地修复产物。
 #
 # 前置：clone 里对应分支已完成移植 + 测试 + 构建（README §4.2–4.5）。
-# 影响：**会替换正在运行的 dsh web 所使用的文件**，必须重启宿主才生效。
+# 影响：替换运行中 dsh web 使用的文件；成功后自动安排延迟重启（可用 DSH_SKIP_RESTART=1 跳过）。
 # 回滚：scripts/rollback.sh <上一个版本>
 #
 # 用法：
@@ -44,6 +44,11 @@ say "0. 前置校验（确认 clone 里是构建好的、带修复的产物）"
 require_symbol "$WS_SRC" "REBUILD_BASE_MS" "待覆盖的 client.js"
 require_symbol "$PI_SRC" "repeatReasoningBeforeEachToolCall" "待覆盖的 index.js"
 require_symbol "$SP_SRC" "GIT_CONFIG_ENV_PATTERN" "待覆盖的 subprocess/index.js"
+# dsh-error has no browser module-table row; an unresolved require makes Web boot fail.
+if grep -Fq 'require("@deepseek-ai/dsh-error")' "$WS_SRC"; then
+  echo "FAIL: workspace-controller/client.js 未内联 dsh-error；检查依赖解析并重新构建" >&2
+  exit 1
+fi
 CURRENT="$(node -p "require('${GLOBAL}/package.json').version" 2>/dev/null || echo unknown)"
 echo "  当前全局版本: $CURRENT"
 echo "  目标版本    : $VERSION"
@@ -103,13 +108,17 @@ else
   exit 1
 fi
 
+if [ "${DSH_SKIP_RESTART:-0}" != "1" ] && lsof -nP -iTCP:${DSH_PORT:-3080} -sTCP:LISTEN >/dev/null 2>&1; then
+  say "6. 安排正在运行的 Web 宿主重启"
+  bash "$REPO/scripts/restart-web.sh" "${DSH_RESTART_DELAY:-30}"
+fi
 say "结果"
 echo "  全局安装版本: $INSTALLED"
 cat <<'NEXT'
 
 下一步：
-  1. bash scripts/restart-web.sh 30     # 延迟 30 秒、自我脱离地重启
-  2. 浏览器硬刷新（Cmd+Shift+R）——宿主需重算 client bundle rev
+  1. 若 Web 已运行，脚本会延迟 30 秒自动重启；未运行则不会启动
+  2. 浏览器硬刷新（Cmd+Shift+R）
   3. 验证：dsh --version 对得上；页面能开；Agent Teams 面板在；三个修复场景各走一遍
 出问题：bash scripts/rollback.sh <上一个版本>
 NEXT

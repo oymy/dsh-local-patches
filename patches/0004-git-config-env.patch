@@ -22,7 +22,7 @@ index b134ffb6c1..49eb1e8f0b 100644
    }
    // A child Node ignores the inherited proxy variables unless the flag this adds is set, so an MCP
 diff --git a/packages/subprocess/subprocess/tests/service.spec.ts b/packages/subprocess/subprocess/tests/service.spec.ts
-index b9b9c707c5..4d03dec407 100644
+index d7b0f84e7d..98d411b3f9 100644
 --- a/packages/subprocess/subprocess/tests/service.spec.ts
 +++ b/packages/subprocess/subprocess/tests/service.spec.ts
 @@ -1,4 +1,4 @@
@@ -32,7 +32,7 @@ index b9b9c707c5..4d03dec407 100644
  import { Context } from '@deepseek-ai/cordis'
  import { scrubbedParentEnv, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 @@ -78,6 +78,23 @@ describe('SubprocessRuntime seam', () => {
-     await expect(ctx.plugin(SecondService)).rejects.toThrow(/service "subprocess" has been registered/)
+     await expect(ctx.use(SecondService)).rejects.toThrow(/service "subprocess" has been registered/)
    })
  
 +  it('drops the entire ambient numbered Git config, including leftover values', () => {

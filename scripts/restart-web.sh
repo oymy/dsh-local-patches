@@ -43,7 +43,7 @@ elif command -v dsh >/dev/null 2>&1; then
 else
   NODE_BIN="$(ls -1d "$HOME"/.nvm/versions/node/*/bin/dsh 2>/dev/null | sort -V | tail -1 | xargs dirname)"
 fi
-WORKDIR="${DSH_WORKDIR:-$PWD}"
+WORKDIR="${DSH_WORKDIR:-}"
 PORT="${DSH_PORT:-3080}"
 
 exec >> "$LOG" 2>&1
@@ -55,6 +55,11 @@ echo "======== dsh web restart $(date '+%F %T') (after ${DELAY}s delay) ========
 
 OLD="$(lsof -nP -iTCP:$PORT -sTCP:LISTEN -t 2>/dev/null | head -1)"
 echo "old pid: ${OLD:-none}"
+# Preserve the running Host's workspace when the caller does not override it.
+if [ -z "$WORKDIR" ] && [ -n "${OLD:-}" ]; then
+  WORKDIR="$(lsof -a -p "$OLD" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)"
+fi
+WORKDIR="${WORKDIR:-$PWD}"
 
 if [ -n "${OLD:-}" ]; then
   kill "$OLD" 2>/dev/null || true
